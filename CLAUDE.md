@@ -367,6 +367,12 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   picked account (all accounts when none picked). Ideas + scripts show platform icons and a "Post to" chip row in their popup (writes
   `platforms` on the script and its option, docs/DATA.md); sos-inbox makes versions only for those platforms.
 
+- **28 Nov 2026 HANDOFF (dashboard chat closed).** Done today: v34 calm reader, v35 calendar swap + queue + approve expired anyway,
+  v36 pearl bloom entrance, v37 multi-account + platform chips (artifact version 40). App shortcut renamed "Social OS" with orb icon.
+  **Not yet tried by the user on real data:** a real Approve tap in the new popup, a real calendar Swap, Post-to chips, the new entrance
+  on the real app. **Open, not done:** pre-existing 5 deepdive test errors (ffmpeg not on PATH for tests); X/Threads chips appear only
+  after those accounts exist. **Next:** user tries the four items above and reports; other open items stay as listed earlier in STATUS.
+
 ## 3. WHERE THINGS LIVE
 - This folder: `C:\Projects\social-os` = github.com/gaznil/social-os (PUBLIC).
 - `private\` = github.com/gaznil/social-os-private (PRIVATE), its own git repo, ignored by this one.
