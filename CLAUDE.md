@@ -362,6 +362,11 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   Only transform/opacity animate (WAAPI); the 3D orb skips rendering while the welcome screen is up. Frames checked in Playwright; a real
   fps number could not be measured here (hidden window throttled to 1 fps). Replay: sidebar "Welcome ↺".
 
+- **28 Nov 2026: v37 (user ask, asked before).** Top-bar account switcher = multi-select (tick any mix; none = all; saved per device in
+  `sos.accts`; `ui.acct` is set only when exactly one is picked). Plan's "pick one account" banner removed; Plan doors send one message per
+  picked account (all accounts when none picked). Ideas + scripts show platform icons and a "Post to" chip row in their popup (writes
+  `platforms` on the script and its option, docs/DATA.md); sos-inbox makes versions only for those platforms.
+
 ## 3. WHERE THINGS LIVE
 - This folder: `C:\Projects\social-os` = github.com/gaznil/social-os (PUBLIC).
 - `private\` = github.com/gaznil/social-os-private (PRIVATE), its own git repo, ignored by this one.

@@ -649,7 +649,7 @@ mark.ph { background: color-mix(in srgb, var(--warn) 16%, transparent); color: v
 .qcard { background: var(--surface); box-shadow: 0 0 0 1px var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; cursor: pointer; text-align: left; transition: box-shadow 150ms var(--ease), transform 150ms var(--ease); }
 .qcard:hover { box-shadow: 0 0 0 1px var(--line-2), 0 8px 24px -16px rgba(15,15,16,.25); }
 .qcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.qcard .q-title { font: 500 15.5px/1.35 var(--font-body); color: var(--ink); margin: 0; }
+.qcard .q-title { font: 500 15.5px/1.35 var(--font-body); color: var(--ink); margin: 0; flex: 1; min-width: 0; }
 .qcard .q-sub { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.45; }
 .qcard .q-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .q-go { flex: none; color: var(--muted); font-size: 18px; line-height: 1; }
@@ -682,6 +682,21 @@ mark.ph { background: color-mix(in srgb, var(--warn) 16%, transparent); color: v
 .acc-row b { font: 500 15px var(--font-body); color: var(--ink); display: block; }
 .acc-row span { font-size: 13px; color: var(--muted); }
 .calrow { cursor: pointer; }
+.acct-wrap { position: relative; }
+.acct-switch { display: inline-flex; align-items: center; gap: 8px; }
+.acct-switch svg:last-child { width: 14px; height: 14px; opacity: .55; }
+.acct-logos { display: inline-flex; gap: 2px; } .acct-logos span { display: inline-flex; }
+.acct-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 250px; background: var(--surface); border-radius: 14px; padding: 6px; display: grid; gap: 2px; box-shadow: 0 0 0 1px var(--line), 0 18px 48px -14px rgba(15,15,16,.3); animation: rise .18s ease-out; }
+.acct-menu[hidden] { display: none; }
+.acct-opt { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 9px 10px; border-radius: 10px; cursor: pointer; text-align: left; font: inherit; color: var(--fg); }
+.acct-opt:hover { background: var(--surface-2); }
+.acct-opt b { font: 500 13.5px var(--font-body); color: var(--ink); } .acct-opt small { margin-left: auto; font: 400 11.5px var(--font-mono); color: var(--muted); }
+.acct-opt .tick { width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--line-2); flex: none; display: grid; place-items: center; }
+.acct-opt[aria-pressed="true"] .tick { background: var(--ink); box-shadow: none; }
+.acct-opt[aria-pressed="true"] .tick::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.plat-icons { display: inline-flex; gap: 4px; flex: none; } .plat-icons span { display: inline-flex; }
+.plat-chip { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 10px; padding: 7px 12px; min-height: 36px; font: 500 13px var(--font-body); color: var(--muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer; opacity: .6; }
+.plat-chip[aria-pressed="true"] { opacity: 1; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .seg-sm { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
 .seg-sm button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: 500 13px var(--font-body); color: var(--muted); cursor: pointer; }
 .seg-sm button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
@@ -728,7 +743,7 @@ mark.ph { background: color-mix(in srgb, var(--warn) 16%, transparent); color: v
       </div>
       <div class="top-right">
         <span class="pill" id="offline-pill" hidden title="Open signed in to claude.ai for live data">Demo</span>
-        <select class="acct-switch" id="acct-switch" aria-label="Account"></select>
+        <div class="acct-wrap"><button class="acct-switch" id="acct-switch" aria-haspopup="true" aria-expanded="false" data-acct-menu></button><div class="acct-menu" id="acct-menu" hidden></div></div>
         <div class="mode" id="mode"><button data-mode="live">Live</button><button data-mode="showcase">Showcase</button></div>
         <button class="btn" id="top-radar-btn" data-tab="plan" data-ptab="radar" style="min-height:32px;padding:0 11px;font-size:12.5px">+ Drop viral URLs</button>
         <button class="btn" data-feedback style="min-height:32px;padding:0 11px;font-size:12.5px" title="Report an issue or idea about this dashboard">Feedback</button>
@@ -837,11 +852,16 @@ function showcaseSeed() {
 }
 const SHOWCASE_DATA = showcaseSeed();
 // Account switch (v24-v26): every tab shows only the picked account; global rows (no accountId) still apply.
+// v37: several accounts can be picked at once (ui.accts); ui.acct stays set only when exactly one is picked.
+function syncAcct() { ui.acct = ui.accts.length === 1 ? ui.accts[0] : ""; try { localStorage.setItem("sos.accts", JSON.stringify(ui.accts)); } catch {} store.set("sos.acct", ui.acct); }
 function applyAccount() {
   const src = mode === "showcase" ? SHOWCASE_DATA : raw;
+  const all = src.accounts || [];
+  const pick = new Set(ui.accts.filter(id => all.some(a => a.id === id))), pickPlat = new Set(all.filter(a => pick.has(a.id)).map(a => a.platform));
+  const keep = d => !d.accountId || pick.has(d.accountId) || (d.accountIds || []).some(id => pick.has(id)) || (d.platforms || []).some(pl => pickPlat.has(pl));
   for (const k of Object.keys(state)) {
     const v = src[k] || [];
-    state[k] = (k === "accounts" || k === "runs" || !ui.acct) ? v : v.filter(d => !d.accountId || d.accountId === ui.acct);
+    state[k] = (k === "accounts" || k === "runs" || !pick.size) ? v : v.filter(keep);
   }
 }
 const ui = { acct: "", lang: {}, calPick: null, monthOff: 0, htype: "all", growth: "all", gmetric: "followers", homeMode: "ask", planTab: "work", calTab: "month", radarFilter: "all", editingPost: null, confirmNow: null, confirmExpired: null, showApprovedScripts: false, loaded: false, offline: false, errors: {}, answer: null, answering: false, claudeOpen: false };
@@ -878,7 +898,8 @@ else if (tab === "ideas") { tab = "plan"; ui.planTab = "work"; }
 else if (tab === "schedules") { tab = "accounts"; }
 if (!TABS.some(t => t[0] === tab)) tab = "wall";
 let mode = store.get("sos.mode", "");
-ui.acct = store.get("sos.acct", "");
+ui.accts = (() => { try { const v = JSON.parse(localStorage.getItem("sos.accts") || "null"); if (Array.isArray(v)) return v; } catch {} const one = store.get("sos.acct", ""); return one ? [one] : []; })();
+ui.acct = ui.accts.length === 1 ? ui.accts[0] : "";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -917,7 +938,7 @@ async function connect() {
     const u = db.collection(name).onSnapshot(
       snap => {
         raw[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (name === "accounts" && ui.acct && !raw.accounts.some(a => a.id === ui.acct)) ui.acct = "";
+        if (name === "accounts" && ui.accts.length) { ui.accts = ui.accts.filter(id => raw.accounts.some(a => a.id === id)); syncAcct(); }
         applyAccount();
         if (first) { first = false; if (--pending === 0) { ui.loaded = true; clearTimeout(timer); if (!mode) { mode = (state.posts.length || state.accounts.length) ? "live" : "showcase"; lastKey = ""; } } }
         if ((name === "accounts" || name === "competitors" || name === "schedules" || name === "runs" || name === "learnings") && tab === "accounts") lastKey = "";
@@ -1521,6 +1542,11 @@ function planItems() {
   const exp = it => Date.parse((it.script || it.option)?.expiresAt || "") || 9e15;
   return items.sort((a, b) => rank(a) - rank(b) || exp(a) - exp(b));
 }
+// where a piece goes: its own `platforms`, else its option's, else its account's platform
+const acctPlatforms = () => [...new Set(state.accounts.map(a => a.platform))];
+function targetsOf(o, sc) { const own = sc?.platforms?.length ? sc.platforms : o?.platforms?.length ? o.platforms : null; if (own) return own;
+  const a = state.accounts.find(x => x.id === (sc?.accountId || o?.accountId)); return a ? [a.platform] : []; }
+const platIcons = list => list.length ? `<span class="plat-icons" title="${esc(list.map(x => PLATFORMS[x] || x).join(", "))}">${list.map(logoOf).join("")}</span>` : "";
 function scriptBlock(s, lang) {
   const ml = lang === "ml", reel = s.format !== "carousel" && !s.slides;
   const hooks = (s.hookOptions || []).length ? `<div class="bs-sec"><span class="label">Hook options · virality check</span>${s.hookOptions.map(h => `<div class="bs-hookrow"><b class="hs ${hsCls(h.score)}">${esc(h.score)}</b><div><div>${ph(h.text)}</div><span class="muted" style="font-size:12px">${esc(h.formula || "")}${s.hook && (s.hook.spoken === h.text || s.hook.onScreen === h.text) ? " · picked" : ""}</span></div></div>`).join("")}</div>` : "";
@@ -1566,10 +1592,12 @@ function openItemSheet(ref, id, fb = null, nav = null) {
     else if (ref === "options" && o) acts = o.status === "new" ? (dead ? `<span class="muted" style="flex-basis:100%">Its news window has passed, but you can still approve it.</span><button class="btn primary" data-bs="picked-ever">Approve anyway</button>` : `<button class="btn primary" data-bs="picked">Approve this idea</button>`) + `<button class="btn" data-bs="dropped">Drop</button>` : pill(o.status === "picked" ? "waiting" : "dropped", o.status === "picked" ? "Approved · Claude is writing the script" : "Dropped");
     else if (ref === "inspirations" && ins) acts = dead || ins.tier === "expired" ? `<button class="btn primary" data-bs="remake">Remake as evergreen</button><button class="btn" data-bs="skipped">Skip</button>` : ["new", "scored"].includes(ins.status) ? `<button class="btn primary" data-bs="script">Write the script</button><button class="btn" data-bs="skipped">Skip</button>` : pill(ins.status === "script" ? "waiting" : "done", ins.status === "script" ? "Claude is writing the script" : ins.status === "scripted" ? "Script ready in Plan" : ins.status);
     const navHead = nav ? `<div class="rd-head"><span class="rd-count">${nav.i + 1} of ${nav.keys.length}</span><div class="rd-nav"><button class="rd-btn" data-bs="nav" data-dir="-1" aria-label="Previous" ${nav.i ? "" : "disabled"}>‹</button><button class="rd-btn" data-bs="nav" data-dir="1" aria-label="Next" ${nav.i < nav.keys.length - 1 ? "" : "disabled"}>›</button><button class="rd-btn" data-sheet="close" aria-label="Close">×</button></div></div>` : "";
+    const tg = (o || s) ? targetsOf(o, s) : [], avail = [...new Set([...acctPlatforms(), ...tg])];
+    const postTo = (o || s) && avail.length ? `<div class="bs-sec"><span class="label">Post to (tap to add or remove)</span><div class="row">${avail.map(pl => `<button class="plat-chip" data-bs="plat" data-pl="${esc(pl)}" aria-pressed="${tg.includes(pl)}">${logoOf(pl)}${esc(PLATFORMS[pl] || pl)}</button>`).join("")}</div></div>` : "";
     el.innerHTML = `<div class="sheet wide" role="dialog" aria-modal="true" aria-label="${esc(d.title || "Idea")}">${navHead}
       <div class="meta">${d.score != null ? `<span class="brief-score">${esc(d.score)}</span>` : ""}${(s?.format || d.format) ? `<span>${esc(s?.format || d.format)}</span>` : ""}${shelfBadge(s || d)}${firstMoverBadge(d.firstMover || s?.firstMover)}</div>
       <h2 style="font-size:22px;line-height:1.25">${esc(d.title || "Untitled")}</h2>
-      ${main}
+      ${postTo}${main}
       <div class="bs-foot">${askBox}<div class="row" style="justify-content:flex-end">${acts}${nav ? "" : `<button class="btn ghost" data-sheet="close">Close</button>`}</div></div></div>`;
   }
   paint(); document.body.append(el); if (nav) document.documentElement.classList.add("locked");
@@ -1581,6 +1609,16 @@ function openItemSheet(ref, id, fb = null, nav = null) {
     const sl = e.target.closest("[data-sl]"); if (sl) { lang = sl.dataset.sl; if (s) ui.lang[s.id] = lang; const sc = el.querySelector(".sheet")?.scrollTop || 0; paint(); el.querySelector(".sheet").scrollTop = sc; return; }
     const b = e.target.closest("[data-bs]"); if (!b) return;
     const a = b.dataset.bs;
+    if (a === "plat") {
+      if (!db) return showToast("Sign in to claude.ai to save.");
+      const cur = targetsOf(o, s), pl = b.dataset.pl, next = cur.includes(pl) ? cur.filter(x => x !== pl) : [...cur, pl];
+      if (!next.length) return showToast("Keep at least one platform.");
+      try { const writes = []; if (s) { writes.push(db.doc(`scripts/${s.id}`).update({ platforms: next, updatedAt: nowIso() })); s.platforms = next; }
+        if (o) { writes.push(db.doc(`options/${o.id}`).update({ platforms: next, updatedAt: nowIso() })); o.platforms = next; }
+        await Promise.all(writes); const sc = el.querySelector(".sheet")?.scrollTop || 0; paint(); el.querySelector(".sheet").scrollTop = sc; }
+      catch (err) { showToast(`Couldn't save: ${err.code || "error"}.`); }
+      return;
+    }
     if (["approve-script", "picked", "picked-ever", "script", "remake"].includes(a) && Date.now() - shownAt < 700) return;
     if (a === "tele") { closeSheet(); openTeleprompter(s); return; }
     if (a === "approve-tab") { closeSheet(); tab = "approve"; store.set("sos.tab3", tab); lastKey = ""; render(); window.scrollTo(0, 0); return; }
@@ -2376,7 +2414,7 @@ function viewRadar() {
       <div class="field"><label class="label" for="radar-urls">Links (one per line): Instagram, YouTube, GitHub or X</label>
         <textarea class="field-in" id="radar-urls" placeholder="https://www.instagram.com/reel/...&#10;https://github.com/..."></textarea></div>
       <span class="muted" id="radar-count" style="font-size:12.5px"></span>
-      <div class="field"><span class="label">Accounts (pick one or more, none = any)</span><div class="row chips" id="radar-accts" style="margin:0">${state.accounts.map(a => `<label class="chip" style="cursor:pointer"><input type="checkbox" value="${esc(a.id)}" ${a.id === ui.acct ? "checked" : ""} style="margin-right:6px">${esc(a.label)} · ${esc(PLATFORMS[a.platform] || a.platform)}</label>`).join("") || `<span class="muted">No accounts yet</span>`}</div></div>
+      <div class="field"><span class="label">Accounts (pick one or more, none = any)</span><div class="row chips" id="radar-accts" style="margin:0">${state.accounts.map(a => `<label class="chip" style="cursor:pointer"><input type="checkbox" value="${esc(a.id)}" ${ui.accts.includes(a.id) ? "checked" : ""} style="margin-right:6px">${esc(a.label)} · ${esc(PLATFORMS[a.platform] || a.platform)}</label>`).join("") || `<span class="muted">No accounts yet</span>`}</div></div>
       <div class="field"><label class="label" for="radar-note">Your angle (optional)</label><textarea class="field-in" id="radar-note" rows="2" style="min-height:48px" placeholder="e.g. demo this with Claude Code hooks"></textarea></div>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-save-draft>Save draft</button><button class="btn primary" id="radar-save">Add to Radar</button></div>
     </section>` : "";
@@ -2425,10 +2463,10 @@ function viewPlan() {
     const st = sc ? (sc.status === "changes" ? ["warn", "Changes asked"] : ["ok", "Script ready"]) : o.status === "picked" ? ["", "Claude is writing"] : ["", "New idea"];
     return `<article class="qcard" data-open-item="${esc(it.key)}" role="button" tabindex="0">
       <div class="q-row"><div class="meta" style="min-width:0"><span>${esc(o ? slotLabel(o) : "Reel Radar")}</span>${(sc?.format || o?.format) ? `<span>${esc(sc?.format || o?.format)}</span>` : ""}${shelfBadge(d)}</div><span class="qstate ${st[0]}">${esc(st[1])}</span></div>
-      <div class="q-row"><p class="q-title clamp2">${esc(o?.title || sc?.title || "Untitled")}</p><span class="q-go" aria-hidden="true">›</span></div>
+      <div class="q-row"><p class="q-title clamp2">${esc(o?.title || sc?.title || "Untitled")}</p>${platIcons(targetsOf(o, sc))}<span class="q-go" aria-hidden="true">›</span></div>
       ${o?.what ? `<p class="q-sub clamp1">${esc(o.what)}</p>` : ""}</article>`;
   };
-  return `${head}${planSubnav()}${needAcct()}
+  return `${head}${planSubnav()}
     <div class="row" style="justify-content:space-between"><p class="muted" style="margin:0"><b>${opts.length}</b> idea${opts.length === 1 ? "" : "s"} · <b>${scr.length}</b> script${scr.length === 1 ? "" : "s"} to read${rq.length ? ` · ${rq.length} request${rq.length > 1 ? "s" : ""} waiting for Claude` : ""}</p>
       <button class="btn${showNew ? "" : " primary"}" data-plan-new>${showNew ? "Close" : "+ New"}</button></div>
     ${newBox}
@@ -2437,7 +2475,7 @@ function viewPlan() {
     ${readyScr.length ? `<section class="list"><div class="band"><span class="b-left"><span class="b-dot" style="color:var(--ok)"></span>Approved & ready to film</span><div class="row"><span class="b-cnt">${readyScr.length}</span><button class="btn" style="min-height:30px;padding:4px 10px" id="toggle-approved-scr">${ui.showApprovedScripts ? "Hide" : "Show"}</button></div></div>
       ${ui.showApprovedScripts ? `<div class="qlist" data-nav-list>${readyScr.map(s => `<article class="qcard" data-open-item="scripts:${esc(s.id)}" role="button" tabindex="0">
         <div class="q-row"><div class="meta" style="min-width:0">${s.format ? `<span>${esc(s.format)}</span>` : ""}${shelfBadge(s)}</div><span class="qstate ok">${esc(SCRIPT_STATE[s.status] || s.status)}</span></div>
-        <div class="q-row"><p class="q-title clamp2">${esc(s.title || "Script")}</p><span class="q-go" aria-hidden="true">›</span></div></article>`).join("")}</div>` : ""}</section>` : ""}`;
+        <div class="q-row"><p class="q-title clamp2">${esc(s.title || "Script")}</p>${platIcons(targetsOf(null, s))}<span class="q-go" aria-hidden="true">›</span></div></article>`).join("")}</div>` : ""}</section>` : ""}`;
 }
 
 const HOOK_TYPES = ["swap", "build", "claim", "list", "contrarian"];
@@ -2605,7 +2643,7 @@ function render(dataChanged) {
   const waiting = state.posts.filter(p => p.status === "waiting" || p.status === "failed").length;
   const planBadge = state.options.filter(o => o.status === "new").length + state.scripts.filter(s => s.status === "draft").length + state.inspirations.filter(i => i.status === "new").length;
   $("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${TAB_ICONS[k] || ""}<span>${l}</span>${k === "approve" && waiting ? `<span class="n">${waiting}</span>` : k === "plan" && planBadge ? `<span class="n">${planBadge}</span>` : ""}</button>`).join("");
-  $("#acct-switch").innerHTML = `<option value="">All accounts</option>` + state.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === ui.acct ? "selected" : ""}>${esc(a.label)} · ${esc(PLATFORMS[a.platform] || a.platform)}</option>`).join("");
+  paintAcctSwitch();
   document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === (mode || "showcase"))));
   const key = tab + "|" + mode + "|" + ui.planTab + "|" + ui.calTab;
   if (key === lastKey && tab === "studio") {
@@ -2629,6 +2667,13 @@ function render(dataChanged) {
   restoreDrafts();
   if (tab === "plan" && ui.planTab === "hooks") filterHooks();
   if (tab === "wall") { startOrb(); requestAnimationFrame(() => orb3d?.resize()); }
+}
+function paintAcctSwitch() {
+  const b = $("#acct-switch"), m = $("#acct-menu"); if (!b || !m) return;
+  const picked = state.accounts.filter(a => ui.accts.includes(a.id));
+  b.innerHTML = `<span class="acct-logos">${(picked.length ? picked : state.accounts).map(a => logoOf(a.platform)).join("")}</span><span>${picked.length === 0 ? "All accounts" : picked.length === 1 ? esc(picked[0].label) : picked.length + " accounts"}</span>${CHEV}`;
+  m.innerHTML = `<button class="acct-opt" data-acct-all aria-pressed="${!picked.length}"><span class="tick"></span><b>All accounts</b></button>` +
+    state.accounts.map(a => `<button class="acct-opt" data-acct-tick="${esc(a.id)}" aria-pressed="${ui.accts.includes(a.id)}"><span class="tick"></span>${logoOf(a.platform)}<b>${esc(a.label)}</b><small>${esc(PLATFORMS[a.platform] || a.platform)}</small></button>`).join("");
 }
 function paintHero() {
   const h = $("#hero"); if (!h) return;
@@ -2712,7 +2757,7 @@ document.addEventListener("click", async e => {
     } catch (err) { showToast(`Couldn't save: ${err.code || "error"}.`); }
     t.disabled = false; return;
   }
-  if (t.dataset.pickAcct) { ui.acct = t.dataset.pickAcct; store.set("sos.acct", ui.acct); ui.calPick = null; applyAccount(); lastKey = ""; render(true); return; }
+  if (t.dataset.pickAcct) { setAccts([t.dataset.pickAcct]); return; }
   if (t.dataset.tab) { ui.apPick = null; ui.accPanel = null; rdReset(); tab = t.dataset.tab; if (t.dataset.ptab) ui.planTab = t.dataset.ptab; if (t.dataset.ctab) ui.calTab = t.dataset.ctab; if (t.dataset.slot) ui.calPick = t.dataset.slot; store.set("sos.tab3", tab); lastKey = ""; render(); window.scrollTo(0, 0); return; }
   if (t.id === "g-refresh") { refreshNumbers(); return; }
   if (t.dataset.gmetric) { ui.gmetric = t.dataset.gmetric; $("#growth").innerHTML = growthHtml(); return; }
@@ -2886,12 +2931,13 @@ document.addEventListener("click", async e => {
     return;
   }
   if (t.dataset.door) {
-    if (!ui.acct) return showToast("Pick one account at the top first.");
+    const targets = ui.accts.length ? ui.accts : state.accounts.filter(a => a.status !== "setup").map(a => a.id);
+    if (!targets.length) return showToast("Add an account first (Accounts tab).");
     const topic = t.dataset.door === "topic" ? $("#door-topic").value.trim() : "";
     if (t.dataset.door === "topic" && !topic) return showToast("Write the topic or paste a link first.");
     const text = { week: "Plan my week", month: "Plan my month", topic: `One video about: ${topic}` }[t.dataset.door];
     t.disabled = true;
-    try { await db.collection("messages").add({ from: "user", kind: t.dataset.door, accountId: ui.acct, text, status: "new", reply: null, createdAt: nowIso() });
+    try { for (const accountId of targets) await db.collection("messages").add({ from: "user", kind: t.dataset.door, accountId, text, status: "new", reply: null, createdAt: nowIso() });
       if (t.dataset.door === "topic") $("#door-topic").value = ""; showToast("Saved. Claude brings options in its next chat."); }
     catch (err) { showToast(`Couldn't save: ${err.code || "error"}.`); }
     t.disabled = false; return;
@@ -3019,9 +3065,14 @@ document.addEventListener("click", e => {
   showToast("Saved on this phone. Safe to switch apps.");
 });
 document.addEventListener("visibilitychange", () => { DRAFT_IDS.forEach(id => { const el = document.getElementById(id); if (el) store.set("sos.draft." + id, el.value); }); });
-document.addEventListener("change", e => {
-  if (e.target.id !== "acct-switch") return;
-  ui.acct = e.target.value; store.set("sos.acct", ui.acct); ui.calPick = null; applyAccount(); lastKey = ""; render(true);
+function setAccts(ids) { ui.accts = ids; syncAcct(); ui.calPick = null; ui.apPick = null; applyAccount(); lastKey = ""; render(true); const m = $("#acct-menu"); if (m && !m.hidden) { m.hidden = false; } }
+document.addEventListener("click", e => {
+  const menu = $("#acct-menu"), btn = $("#acct-switch"); if (!menu || !btn) return;
+  if (e.target.closest("[data-acct-menu]")) { menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", String(!menu.hidden)); return; }
+  const tick = e.target.closest("[data-acct-tick]"), all = e.target.closest("[data-acct-all]");
+  if (tick) { const id = tick.dataset.acctTick; setAccts(ui.accts.includes(id) ? ui.accts.filter(x => x !== id) : [...ui.accts, id]); menu.hidden = false; return; }
+  if (all) { setAccts([]); menu.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+  if (!e.target.closest(".acct-wrap") && !menu.hidden) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { if (tele) tele.close(); else if (ui.calPick) { ui.calPick = null; lastKey = ""; render(); } else if (document.querySelector(".menu")) closePick(); else if (voice) voice.close(); else if (sheet) closeSheet(); }
