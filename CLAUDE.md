@@ -40,7 +40,7 @@ CLAUDE.md (this file: where we are + rules)
 ## 4. RULES
 - **Build mode (user, 31 Oct):** build every planned part end to end without waiting; the user uses it later and says what to improve. Never pause the build for their approvals or tests.
 - **Approval gate:** nothing is published until the user approves that exact post (dashboard "Approve" or a yes in chat).
-- **Chat = approved (user, 29 Nov):** a script or post the user works on with Claude in chat and takes forward counts as approved. Claude sets it `approved` (`approvedBy: "chat"`) in the dashboard itself and NEVER tells the user to go approve it there. Posting still needs the usual yes in chat for that post.
+- **Chat = done (user, 29 Nov):** ANYTHING the user discussed, confirmed or worked on with Claude in chat (scripts, posts, ideas, picks, calendar moves, settings) counts as decided. Claude makes the matching dashboard change itself (e.g. `approved`, `approvedBy: "chat"`) and NEVER asks the user to go do it in the dashboard. Posting still needs the usual yes in chat for that post.
 - **Public repo hygiene:** no account names, handles, voices, drafts, numbers, IDs or secrets in this repo. They go in `private/`.
   Secrets go nowhere in git: platform logins live in Composio, keys in git-ignored `.env` files only.
 - **Voice files:** the vendored skills look for `~/.claude/<platform>/voice.md`. Use the active account's
