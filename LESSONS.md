@@ -95,3 +95,5 @@ repeats get `seen xN`, not a new entry. Rules here are already copied into the s
 - **28 Nov 2026 (radar batch 4):** `get-dataset-items` on Apify with `latestComments`/`childPosts` floods the chat (about 15K tokens) and a short result never lands in a file. Rule: request only the fields you need (`shortCode,videoUrl,images`), and for carousels `images` already holds every slide URL. Also: when the PC loses internet mid-batch, re-run the fetch script (it skips finished reels) before blaming the links; carousels cannot be read by yt-dlp, use Apify `images`.
 
 - **28 Nov 2026 (user):** "Even if it's expired I need to approve." Rule: expired / shelf-life badges only warn; they never disable an approve button. Offer "Approve anyway" (dashboard v35 does this for ideas).
+
+- **29 Nov 2026 (user correction):** a "how I made X" reel must use the X we really made. I offered real-voice cuts for a voice-cloning reel; user: "the reel is about how to clone, how can I fake it?" Rule: never swap in the original/real thing to cover a weak demo. Fix the demo (better input, speech-to-speech), or change the reel honestly ("original vs my clone").
