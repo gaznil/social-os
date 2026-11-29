@@ -373,6 +373,13 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   on the real app. **Open, not done:** pre-existing 5 deepdive test errors (ffmpeg not on PATH for tests); X/Threads chips appear only
   after those accounts exist. **Next:** user tries the four items above and reports; other open items stay as listed earlier in STATUS.
 
+- **29 Nov 2026: WEEK CALENDAR SET (user yes, 1 post/day 19:00).** Today = comeback reel `scripts/d1129-sale-mrp` ("Is that
+  sale MRP fake?": ChatGPT honest-prompt + Amazon app Price History button; hook 80.2, beats.py clean ~29 s; keyword SALE ->
+  Porotta DM automation still to set up) as post `p1129-sale-mrp`. Calendar posts: Mon 30 `c1130-gguf-malware`, Tue 1 `c1201-skill-red-flags`,
+  Wed 2 `c1202-meta-ads` (all 3 scripts ready, need filming), Thu 3 `c1203-gmail-send-as`, Fri 4 `c1204-claude-excel`, Sat 5
+  `c1205-marketing-skills`, Sun 6 `c1206-github-alternatives` (these 4 = status `draft`, **scripts NOT written yet: write each before its day**).
+  29 Nov 6 AM cloud run worked (Apify ~$0.16, 5 new options). Not yet confirmed by user: the Price History button is still in the Amazon app.
+
 ## 3. WHERE THINGS LIVE
 - This folder: `C:\Projects\social-os` = github.com/gaznil/social-os (PUBLIC).
 - `private\` = github.com/gaznil/social-os-private (PRIVATE), its own git repo, ignored by this one.
