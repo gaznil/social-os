@@ -382,6 +382,8 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   creator gave permission; get one explicit DM line for this reel first. Not on the calendar yet (user picks today: this or sale MRP).
   29 Nov 6 AM cloud run worked (Apify ~$0.16, 5 new options). Not yet confirmed by user: the Price History button is still in the Amazon app.
 
+- **29 Nov 2026: Vakkachan reel = script A saved** (`scripts/d1129-vakkachan-clone` v2, ~32 s, reference lines kept, no permission talk; hookscore 25 = English-only scorer, unproven). Clean voice sample made with ElevenLabs Voice Isolator (free plan worked) -> `C:\Gaznil\social-os-media\ig-ai-toolsakkachanef-clean.mp3` + `lines.json` + `clone.sh` (makes the clone + the 3 lines with eleven_v3). **Blocked: ElevenLabs account is Free (cloning off, checked 29 Nov); user buys Starter, then Claude runs clone.sh.**
+
 ## 3. WHERE THINGS LIVE
 - This folder: `C:\Projects\social-os` = github.com/gaznil/social-os (PUBLIC).
 - `private\` = github.com/gaznil/social-os-private (PRIVATE), its own git repo, ignored by this one.
