@@ -66,3 +66,8 @@ Sources and commits: `THIRD_PARTY.md`.
 ## Self-learning (31 Oct 2026)
 - **Chosen: own `sos-learn` skill + `LESSONS.md`**, method copied from BayramAnnakov/claude-reflect (MIT; catches corrections in any language, rules into CLAUDE.md), haddock-development/claude-reflect-system (MIT, 384 stars; corrections edit the skill itself, HIGH/MEDIUM/LOW confidence) and the okteto lessons skill (one lesson per entry, no duplicates).
 - **Rejected: installing claude-reflect.** Its mod review band is terminal-only (user works in VS Code); the plugin needs a manual `/reflect`; installing changes Claude settings. Also seen: compounded, self-improving-brain, cerebral (0-5 stars).
+
+## 29 Nov 2026: Kallaway skills (idea-matrix, word-triggers, text-hook-machine)
+Shared by the user from Drive. Read whole; NOT installed: all three are built around Sandcastles (paid MCP) and an
+interactive widget. Their methods were copied into `private/knowledge/script-playbook.md` (private, paid material) and
+wired into sos-create. Our free stand-ins: Apify thumbnails / radar transcripts instead of Sandcastles.

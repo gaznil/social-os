@@ -16,6 +16,8 @@ Order of authority: the user's words > `LESSONS.md` > this file > any skill.
 9. **Voice:** the account's `private/accounts/<id>/voice.md` + `style.md`, wherever a skill asks for `~/.claude/<platform>/voice.md`.
 10. **Copy the shape, never the words** of a competitor post. Attribute every swipe row.
 
+11. **Script playbook** (29 Nov, `private/knowledge/script-playbook.md`): every script gets the Idea Value Matrix score (aim: the user's own unique take + a step viewers can try today), passes the 9 script principles, and every reel/Short gets a graded on-screen text hook (subject + one payoff, 2 lines, no punctuation, no and/or/but/so). Spoken lines are mostly short (fits rule 6: natural, never a forced long/short seesaw).
+
 ## Hooks (how many, how checked)
 | Where | Write | Check | Keep |
 |---|---|---|---|

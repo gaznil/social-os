@@ -42,7 +42,7 @@ Read `engine/research/README.md` first. Never log in anywhere; public data only.
 4. **Deep dive (top 3 videos, PC only):** `python -m tools.sos.deepdive <video file or direct link> --out private/research/deepdive/<date>-<id>-<n> --source <post link>` -> `frames.jpg`, `transcript.json`, `card.md`. Also extract voice/hook learnings into `learnings` via `sos-learn`.
 5. **Write Options & Auto-Draft Top Scripts in Learned Voice:**
    - Write `private/research/<date>-<id>.md` (sources with links + numbers).
-   - Add top ranked topics to `options` (with `shelfLife`, `expiresAt`, `firstMover`, `storyFormat`, `why`).
+   - Add top ranked topics to `options` (with `shelfLife`, `expiresAt`, `firstMover`, `storyFormat`, `matrix` (Idea Value Matrix take/action 0-3, `private/knowledge/script-playbook.md` part 1; rank gold ideas above eduslop at equal score), `why`).
    - For the top 2-3 P1 topics (especially live `update`/`trend` items), immediately write `scripts` docs (`en` + `mlen` in the user's learned `voiceProfile`, `hookScore` from `hookscore.py`, `shelfLife`, `expiresAt`, `firstMover`, `status: "draft"`) so the user wakes up with scripts ready to approve or film.
 6. **Calendar & Runs Log:**
    - Plan with `content-strategy` + platform planner (`ig-plan` / `yt-plan` / `x-plan` / `linkedin-content-planner`).
