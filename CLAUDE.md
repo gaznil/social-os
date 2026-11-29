@@ -26,7 +26,7 @@ CLAUDE.md (this file: where we are + rules)
     └── history.md     full old log 30 Oct - 29 Nov (leaf, rarely opened)
 ```
 - **Where we are (29 Nov 2026):** all roadmap phases built; dashboard v37 live; radar 96 links done; daily cloud run working; ig-ai-tools posting 1/day this week.
-- **Next:** write the Thu-Sun scripts before their days (`content.md`); Vakkachan script waits for the user's notes.
+- **Next:** write the Thu-Sun scripts before their days (`content.md`); Vakkachan: script approved + voice lines made, user listens to the preview (`content.md`).
 - **Updating status:** change the branch file it belongs to and this "Where we are / Next" pair. Never append a dated diary here again.
 
 ## 3. WHERE THINGS LIVE

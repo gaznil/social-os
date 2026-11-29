@@ -8,10 +8,10 @@ Parent: `CLAUDE.md`. Old detail: `history.md`.
 - Thu 3 `c1203-gmail-send-as`, Fri 4 `c1204-claude-excel`, Sat 5 `c1205-marketing-skills`, Sun 6 `c1206-github-alternatives`: status `draft`, **scripts not written yet, write each before its day.**
 
 ## Vakkachan reel (resume: "continue social os vakkachan script")
-- Script A v2 in `scripts/d1129-vakkachan-clone`; files in `C:\Gaznil\social-os-media\ig-ai-tools\vakkachan\` (`lines.json`, `ref-clean.mp3`, `more\ref-big.wav`).
-- Use the user's OWN ElevenLabs voice "vakkachan" (look up id via `GET /v1/voices`, key = `ELEVENLABS_API_KEY`, Starter account). Only Vakkachan's lines (v0, v2, v4) get voiced; never the user's lines (v1, v3).
-- Steps: get the user's script notes -> rewrite with `private/knowledge/script-playbook.md` -> user approves -> then voice. Never swap in the real voice to fake the demo.
-- Offer open: delete Claude's "Vakkachan clone v2" voice (needs user's yes).
+- **Script v3 APPROVED in chat 29 Nov** (`scripts/d1129-vakkachan-clone` v6, approvedBy chat). User's hook -> Vakkachan cuts in (Johnnie Walker "vaaralla" line) -> user "simple, I'll tell you" -> Vakkachan takes over and teaches 3 clear steps (any character or own voice 1-2 min + Voice Isolator; open ElevenLabs > Voices > + > Instant Voice Clone > upload > name > tick permission > Save voice; Text to Speech > type > Generate; Starter needed) -> save line -> comment + follow CTA -> "onnaantharam clone" echo. Style source = ref reel r4 (`vakkachan\more4-words.json`): "daande", "da da ivide", calls himself Vakkachan, brags, ~2 words/s, ~0.7 s pauses.
+- **Lines GENERATED 29 Nov** with the user's voice "Vakkachan" (id in `vakkachan3\gen.py`), eleven_v3 + tags, 2 takes each, checked by Scribe (`check.json`). Picks a1 t1, a2 t2, a3 t1, a4 t1, a5 t1, a6 t2 joined in `vakkachan3\PREVIEW-all-vakkachan-lines.mp3` (87 s). ElevenLabs 1,519 / 40,000 chars used.
+- **Open:** his lines = ~80 s, so the reel runs ~90 s (planned 46). User listens first; if tone/speed is off, best fix = user acts the lines + ElevenLabs Voice Changer with this voice. Never swap in the real voice to fake the demo.
+- Offer open: delete Claude's old voices "Vakkachan clone" + "Vakkachan clone v2" (needs user's yes).
 
 ## Script rules in force
 - `private/knowledge/script-playbook.md` (Idea Value Matrix, 9 principles, text hooks) + `storytelling-formats.md` (18 formats). RULES.md rule 11 and "Reach design" (no spoken send-asks).
