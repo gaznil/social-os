@@ -378,6 +378,8 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   Porotta DM automation still to set up) as post `p1129-sale-mrp`. Calendar posts: Mon 30 `c1130-gguf-malware`, Tue 1 `c1201-skill-red-flags`,
   Wed 2 `c1202-meta-ads` (all 3 scripts ready, need filming), Thu 3 `c1203-gmail-send-as`, Fri 4 `c1204-claude-excel`, Sat 5
   `c1205-marketing-skills`, Sun 6 `c1206-github-alternatives` (these 4 = status `draft`, **scripts NOT written yet: write each before its day**).
+  **Also 29 Nov:** `scripts/d1129-vakkachan-clone` (trending cartoon voice clone, hook 94.8, ~33 s, keyword VAKKACHAN). User says the
+  creator gave permission; get one explicit DM line for this reel first. Not on the calendar yet (user picks today: this or sale MRP).
   29 Nov 6 AM cloud run worked (Apify ~$0.16, 5 new options). Not yet confirmed by user: the Price History button is still in the Amazon app.
 
 ## 3. WHERE THINGS LIVE
