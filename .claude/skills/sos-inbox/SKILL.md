@@ -1,6 +1,6 @@
 ---
 name: sos-inbox
-description: Read new messages, edits, feedback notes, and ideas the user left in the Social OS dashboard and act on them. Run at the start of every session in this project and in each scheduled run.
+description: Read new messages, edits, feedback notes, and ideas the user left in the Social OS dashboard and act on them. Run at the start of every work session in this project and in each scheduled run (skip in discuss chats).
 ---
 **Rules:** `RULES.md` (repo root) wins over any outside skill when they disagree.
 0. Read `LESSONS.md` (repo root) and `learnings` (dashboard collection) and follow every rule in them this session.
