@@ -97,3 +97,5 @@ repeats get `seen xN`, not a new entry. Rules here are already copied into the s
 - **28 Nov 2026 (user):** "Even if it's expired I need to approve." Rule: expired / shelf-life badges only warn; they never disable an approve button. Offer "Approve anyway" (dashboard v35 does this for ideas).
 
 - **29 Nov 2026 (user correction):** a "how I made X" reel must use the X we really made. I offered real-voice cuts for a voice-cloning reel; user: "the reel is about how to clone, how can I fake it?" Rule: never swap in the original/real thing to cover a weak demo. Fix the demo (better input, speech-to-speech), or change the reel honestly ("original vs my clone").
+
+- **29 Nov 2026 (user):** "If I'm using it from chat, it means approved." Rule: a script/post the user builds or discusses with Claude in chat and uses is approved; Claude marks it `approved`, `approvedBy: "chat"` in the dashboard and never ends a reply with "go approve it in the dashboard". Fixed in CLAUDE.md rules + sos-create step 0.
