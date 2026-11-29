@@ -382,7 +382,8 @@ The user's screen is a Claude artifact dashboard (`dashboard/`). Claude Code is 
   creator gave permission; get one explicit DM line for this reel first. Not on the calendar yet (user picks today: this or sale MRP).
   29 Nov 6 AM cloud run worked (Apify ~$0.16, 5 new options). Not yet confirmed by user: the Price History button is still in the Amazon app.
 
-- **29 Nov 2026: Vakkachan reel = script A saved** (`scripts/d1129-vakkachan-clone` v2, ~32 s, reference lines kept, no permission talk; hookscore 25 = English-only scorer, unproven). Clean voice sample made with ElevenLabs Voice Isolator (free plan worked) -> `C:\Gaznil\social-os-media\ig-ai-toolsakkachanef-clean.mp3` + `lines.json` + `clone.sh` (makes the clone + the 3 lines with eleven_v3). **Blocked: ElevenLabs account is Free (cloning off, checked 29 Nov); user buys Starter, then Claude runs clone.sh.**
+- **29 Nov 2026: Vakkachan reel = script A saved** (`scripts/d1129-vakkachan-clone` v2, ~32 s, reference lines kept, no permission talk; hookscore 25 = English-only scorer, unproven). Clean voice sample made with ElevenLabs Voice Isolator (free plan worked) -> `C:\Gaznil\social-os-media\ig-ai-toolsakkachan
+ef-clean.mp3` + `lines.json` + `clone.sh` (makes the clone + the 3 lines with eleven_v3). **29 Nov: CLONE DONE** on the user's second ElevenLabs account (Starter; key given in chat, NOT saved anywhere; clone.sh reads `EL_KEY`). Voice id in `voice_id.txt` in that folder. 3 lines made (v0 hook 5.9 s, v2 show-off 11.5 s, v4 CTA 7.4 s); Starter allows mp3 128 kbps only (192 = 403). STT check: words right except hook start ('എടാ എവിടെ') and CTA 'കേട്ടോ നീ' -> 'കേട്ടോ മ്മി'; roar weak. Waiting on the user's ear.
 
 ## 3. WHERE THINGS LIVE
 - This folder: `C:\Projects\social-os` = github.com/gaznil/social-os (PUBLIC).
