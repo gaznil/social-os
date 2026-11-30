@@ -769,7 +769,7 @@ const ALLOWED = {
 };
 const canMove = (from, to) => (ALLOWED[from] || []).includes(to);
 const nowIso = () => new Date().toISOString();
-const state = { accounts: [], posts: [], messages: [], ideas: [], inspirations: [], schedules: [], competitors: [], jobs: [], stats: [], options: [], scripts: [], hooks: [], learnings: [], runs: [], feedback: [], briefs: [], archive: [] };
+const state = { accounts: [], posts: [], messages: [], ideas: [], inspirations: [], schedules: [], competitors: [], jobs: [], stats: [], options: [], scripts: [], hooks: [], learnings: [], runs: [], feedback: [], briefs: [], archive: [], hub: [] };
 const raw = {};
 // Rich read-only Showcase dataset so every tab can be previewed cleanly without touching Live DB
 function showcaseSeed() {
@@ -884,7 +884,7 @@ const BRAND = { instagram: "#e1306c", youtube: "#ff0033", linkedin: "#0a66c2", x
 const logoOf = p => ICONS[p] ? `<span style="color:${BRAND[p] || "currentColor"};display:inline-flex">${svg(p)}</span>` : "";
 const plat = p => `<span class="plat">${logoOf(p)}${PLATFORMS[p] || p}</span>`;
 const MANUAL = { x: "https://x.com/compose/post" };
-const TABS = [["wall", "Home"], ["plan", "Plan"], ["approve", "Approve"], ["calendar", "Calendar"], ["studio", "Studio"], ["accounts", "Accounts"]];
+const TABS = [["wall", "Home"], ["plan", "Plan"], ["approve", "Approve"], ["calendar", "Calendar"], ["hub", "Posting Hub"], ["studio", "Studio"], ["accounts", "Accounts"]];
 const TZ = "Asia/Kolkata";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -931,7 +931,7 @@ async function connect() {
   catch (err) { db = null; showError("database", err); return showOffline(); }
   if (!db) return showOffline();
   const timer = setTimeout(() => { if (!ui.loaded) showToast("Still loading your data…"); }, 10000);
-  const names = ["accounts", "posts", "messages", "ideas", "inspirations", "schedules", "competitors", "jobs", "stats", "options", "scripts", "hooks", "learnings", "runs", "feedback", "briefs", "archive"];
+  const names = ["accounts", "posts", "messages", "ideas", "inspirations", "schedules", "competitors", "jobs", "stats", "options", "scripts", "hooks", "learnings", "runs", "feedback", "briefs", "archive", "hub"];
   let pending = names.length;
   for (const name of names) {
     let first = true;
@@ -2618,7 +2618,86 @@ function viewMonth() {
     <div class="month">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="mhead">${d}</div>`).join("")}${cells}</div>${queueHtml}${panel}`;
 }
 
-const VIEWS = { plan: viewPlan, wall: viewWall, approve: viewApprove, calendar: viewMonth, accounts: viewAccounts, studio: viewStudio };
+/* ---------- Posting Hub: one row per piece of content, one box per platform ---------- */
+const HUB_PLATS = ["instagram", "facebook", "threads", "youtube", "x"];
+const HUB_TIP = {
+  instagram: "Main post. Reel, carousel or photo.",
+  facebook: "Instagram's auto-share is fine here. Mark it Auto.",
+  threads: "Native post wins: strong first line, video, a question. Auto-share just copies the reel.",
+  youtube: "Under 3 min + vertical = Short. Longer = normal video. Own title, description, tags.",
+  x: "Short text + video. Posted by copy + open X (no free API).",
+};
+const hubKey = p => p.pieceId || p.scriptId || p.id;
+function hubPieces() {
+  const map = new Map();
+  for (const p of state.posts) {
+    if (!HUB_PLATS.includes(p.platform)) continue;
+    const k = hubKey(p);
+    if (!map.has(k)) map.set(k, { key: k, posts: {}, title: "", when: "" });
+    const g = map.get(k);
+    const prev = g.posts[p.platform];
+    if (!prev || prev.status !== "posted") g.posts[p.platform] = p;
+    if (!g.title || p.platform === "instagram") g.title = p.title || (p.caption || "").slice(0, 80) || g.title;
+    const t = p.postedAt || p.plannedAt || p.createdAt || "";
+    if (t > g.when) g.when = t;
+  }
+  const marks = Object.fromEntries(state.hub.map(h => [h.id, h.marks || {}]));
+  return [...map.values()].map(g => ({ ...g, marks: marks[g.key] || {} }))
+    .filter(g => Object.values(g.posts).some(p => p.status !== "draft" && p.status !== "rejected"))
+    .sort((a, b) => b.when.localeCompare(a.when));
+}
+function hubCell(g, pl) {
+  const p = g.posts[pl], m = g.marks[pl];
+  const kind = pl === "youtube" ? ((g.posts.youtube?.format || g.posts.instagram?.format) === "long" || (g.posts.instagram?.durationSec || 0) > 180 ? "Video" : "Short") : "";
+  let cls = "miss", label = "Missing", acts = "";
+  if (p) {
+    if (p.status === "posted") { cls = "ok"; label = "Posted"; acts = p.url || p.permalink ? `<a class="hub-a" href="${esc(p.url || p.permalink)}" target="_blank" rel="noopener">Open</a>` : ""; }
+    else if (p.status === "failed") { cls = "bad"; label = "Failed"; acts = `<button class="hub-a" data-tab="approve">Fix</button>`; }
+    else { cls = "ready"; label = p.status === "waiting" ? "Ready · approve" : "Ready"; acts = `<button class="hub-a" data-tab="approve">Open</button>`; }
+  } else if (m === "auto") { cls = "auto"; label = "Auto-copied"; acts = `<button class="hub-a" data-hub-mark="${esc(g.key)}" data-pl="${pl}" data-v="">Undo</button>`; }
+  else if (m === "skip") { cls = "skip"; label = "Skip"; acts = `<button class="hub-a" data-hub-mark="${esc(g.key)}" data-pl="${pl}" data-v="">Undo</button>`; }
+  else if (m === "asked") { cls = "ready"; label = "Claude preparing"; }
+  else acts = `<button class="hub-a strong" data-hub-prep="${esc(g.key)}" data-pl="${pl}">Prepare${kind ? " " + kind : ""}</button>`
+    + (pl === "facebook" || pl === "threads" ? `<button class="hub-a" data-hub-mark="${esc(g.key)}" data-pl="${pl}" data-v="auto">Auto</button>` : "")
+    + `<button class="hub-a" data-hub-mark="${esc(g.key)}" data-pl="${pl}" data-v="skip">Skip</button>`;
+  return `<div class="hub-cell h-${cls}" title="${esc(HUB_TIP[pl])}"><div class="hub-pl">${logoOf(pl)}<span>${PLATFORMS[pl]}${kind ? ` · ${kind}` : ""}</span></div><b>${label}</b><div class="hub-acts">${acts}</div></div>`;
+}
+function viewHub() {
+  const src = mode === "showcase" ? SHOWCASE_DATA : raw;
+  const accts = src.accounts || [];
+  const conn = HUB_PLATS.map(pl => {
+    const a = accts.filter(x => x.platform === pl);
+    const on = pl === "x" ? a.length > 0 : a.some(x => x.composioAccountId);
+    const txt = !a.length ? "Not set up" : pl === "x" ? "Copy + open" : on ? "Connected" : "Not connected";
+    return `<div class="hub-conn ${on ? "on" : ""}">${logoOf(pl)}<div><b>${PLATFORMS[pl]}</b><span>${txt}</span></div></div>`;
+  }).join("");
+  const all = hubPieces();
+  const gaps = g => HUB_PLATS.some(pl => !g.posts[pl] && !g.marks[pl]);
+  const list = ui.hubGaps ? all.filter(gaps) : all;
+  const nGaps = all.filter(gaps).length;
+  const rows = list.slice(0, 40).map(g => `<div class="hub-row"><div class="hub-title"><b>${esc(g.title || "Untitled post")}</b><span>${esc(g.when ? fmtTime(g.when) : "")}</span></div><div class="hub-grid">${HUB_PLATS.map(pl => hubCell(g, pl)).join("")}</div></div>`).join("");
+  return `<style>
+    .hub-conns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 16px}
+    .hub-conn{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e5e5e5);border-radius:12px;opacity:.7}
+    .hub-conn.on{opacity:1}.hub-conn b{display:block;font-size:13px}.hub-conn span{font-size:12px;color:var(--muted,#777)}
+    .hub-row{border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:12px;margin:0 0 10px}
+    .hub-title{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px}.hub-title span{font-size:12px;color:var(--muted,#777);white-space:nowrap}
+    .hub-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+    @media (max-width:720px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .hub-cell{border-radius:10px;padding:8px;font-size:12px;background:var(--soft,#f6f6f6);min-width:0}
+    .hub-cell b{display:block;margin:4px 0}.hub-pl{display:flex;gap:5px;align-items:center;color:var(--muted,#666)}
+    .h-ok{background:#e8f6ec}.h-ok b{color:#1a7f3c}.h-ready b{color:#9a6a00}.h-ready{background:#fff6e0}
+    .h-bad{background:#fdeaea}.h-bad b{color:#b42318}.h-miss b{color:#b42318}.h-auto b,.h-skip b{color:#666}.h-skip{opacity:.6}
+    .hub-acts{display:flex;flex-wrap:wrap;gap:4px}.hub-a{font:inherit;font-size:11.5px;padding:3px 7px;border-radius:7px;border:1px solid var(--line,#ddd);background:#fff;cursor:pointer;color:inherit;text-decoration:none}
+    .hub-a.strong{background:#111;color:#fff;border-color:#111}
+  </style>
+  <div class="row" style="justify-content:space-between;margin:0 0 12px"><div><h2 style="margin:0">Posting Hub</h2><span class="muted">Every post, every platform. Find what's missing and fill it.</span></div>
+    <button class="btn ${ui.hubGaps ? "primary" : ""}" data-hub-gaps>${ui.hubGaps ? "Showing gaps only" : `Show gaps only (${nGaps})`}</button></div>
+  <div class="hub-conns">${conn}</div>
+  ${rows || emptyBox("Nothing posted yet", "Once a post is approved or posted, it shows up here with a box for each platform.", `<button class="btn primary" data-tab="approve">Open Approve</button>`)}`;
+}
+
+const VIEWS = { plan: viewPlan, wall: viewWall, approve: viewApprove, calendar: viewMonth, hub: viewHub, accounts: viewAccounts, studio: viewStudio };
 
 let lastKey = "", prevKey = "";
 const TAB_ICONS = {
@@ -2626,6 +2705,7 @@ const TAB_ICONS = {
   plan: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>`,
   approve: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
   calendar: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>`,
+  hub: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>`,
   studio: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2"/></svg>`,
   accounts: `<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
 };
@@ -2929,6 +3009,25 @@ document.addEventListener("click", async e => {
     t.disabled = true;
     if (!(await setStatus(p, "posted"))) t.disabled = false;
     return;
+  }
+  if (t.hasAttribute("data-hub-gaps")) { ui.hubGaps = !ui.hubGaps; lastKey = ""; render(); return; }
+  if (t.dataset.hubMark || t.dataset.hubPrep) {
+    if (!db || mode === "showcase") return showToast("Switch to Live to change this.");
+    const key = t.dataset.hubMark || t.dataset.hubPrep, pl = t.dataset.pl;
+    const cur = state.hub.find(h => h.id === key)?.marks || {};
+    const v = t.dataset.hubPrep ? "asked" : t.dataset.v;
+    t.disabled = true;
+    try {
+      await db.doc(`hub/${key}`).set({ marks: { ...cur, [pl]: v || null }, updatedAt: nowIso() });
+      if (t.dataset.hubPrep) {
+        const g = hubPieces().find(x => x.key === key);
+        const base = g?.posts.instagram || Object.values(g?.posts || {})[0];
+        await db.collection("messages").add({ from: "user", kind: "hub-prep", accountId: base?.accountId || null, postId: base?.id || null, pieceId: key, platform: pl,
+          text: `Posting Hub: prepare the ${PLATFORMS[pl]} version of "${(g?.title || "").slice(0, 120)}" (own caption/title for ${PLATFORMS[pl]}, best time, then put it in Approve).`, status: "new", reply: null, createdAt: nowIso() });
+        showToast(`Sent. Claude prepares the ${PLATFORMS[pl]} version for Approve.`);
+      }
+    } catch (err) { showToast(`Couldn't save: ${err.code || "error"}.`); }
+    t.disabled = false; return;
   }
   if (t.dataset.door) {
     const targets = ui.accts.length ? ui.accts : state.accounts.filter(a => a.status !== "setup").map(a => a.id);

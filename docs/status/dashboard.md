@@ -3,7 +3,8 @@
 Parent: `CLAUDE.md`. Old detail: `history.md` (search "v3" to "v37").
 
 ## Now
-- Live version: **v37 = artifact version 40** (28 Nov 2026). URL in `private/README.md`. Light only. Design signed off; don't redesign unless asked.
+- Live version: **v38 = artifact version 41** (30 Nov 2026): new **Posting Hub** tab (`viewHub`). One row per piece (posts grouped by `pieceId || scriptId || id`), a box per platform (IG, FB, Threads, YT Short/Video, X): Posted / Ready / Failed / Missing / Auto-copied / Skip. Marks live in db collection `hub` (doc id = piece key, `{marks:{platform: "auto"|"skip"|"asked"}}`). "Prepare" writes a `messages` doc `kind: "hub-prep"` (pieceId, platform, postId) -> sos-inbox makes that platform's version (own caption/title, best time) and puts it in Approve; on finishing, set new post `pieceId` = the piece key. Top strip shows per-platform connection (account + composioAccountId).
+- Before: v37 = artifact version 40 (28 Nov 2026). URL in `private/README.md`. Light only. Design signed off; don't redesign unless asked.
 - Tabs: Home (Morning brief, Film Today, Growth + Reach signals, Refresh numbers), Plan (Ideas & scripts, calm reader popup), Approve, Calendar (month grid, Swap, Queue), Studio (Prompt Guy prompt only), Accounts (account cards + Learned / Competitors / Schedules / Engine runs).
 - Top bar: multi-select account switch (`sos.accts`), Feedback button (`feedback` collection -> `docs/dashboard-feedback.md`).
 - Entrance: v36 "pearl bloom" (WAAPI, transform/opacity only). Replay: sidebar "Welcome ↺".
