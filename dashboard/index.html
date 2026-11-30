@@ -2677,6 +2677,12 @@ function hubQueue(pl) {
   const acct = state.accounts.find(a => a.platform === pl);
   const times = (acct?.bestTimes?.length ? acct.bestTimes : ["19:00", "13:00"]).slice(0, 2).sort();
   const slots = []; let day = 1, i = 0;
+  // New reels go out TODAY: next best time still ahead, else 30 min from now.
+  const nowHM = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  while (i < ok.length && ok[i].isNew) {
+    const left = times.filter(t => t > nowHM), soon = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(Date.now() + 18e5 + slots.length * 36e5));
+    slots.push({ ...ok[i], at: `${dayKey(new Date().toISOString())}T${left[slots.length] || soon}` }); i++;
+  }
   while (i < ok.length && slots.length < 14) {
     const two = rate === "2" || (rate === "auto" && ok[i].v >= WIN && ok[i + 1] && ok[i + 1].v >= WIN);
     const per = rate === "1" ? 1 : two ? 2 : 1;
