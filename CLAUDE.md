@@ -66,7 +66,7 @@ CLAUDE.md (this file: where we are + rules)
   `LESSONS.md` + fix the skill that caused it + commit. The system improves itself; the user never repeats a correction.
 - **Finding a system/skill to copy:** web search AND the GitHub connector (`search_repositories`, by stars); open the top 2-3, copy the best of each.
 - **Save as you go:** after every real step update the right branch file in `docs/status/` (plus "Where we are / Next" above if it changed), commit and push both repos.
-- **Covers (30 Nov 2026):** every account owns one cover family; a family claimed by one account is never used by another. Read `C:\Projects\prompt-guy\knowledge\cover-families.md` before any cover (@gznl.ai = family v1, Archivo).
+- **Covers (30 Nov 2026):** every account owns one cover family; a family claimed by one account is never used by another. Read `C:\Projects\prompt-guy\knowledge\cover-families.md` before any cover (@gznl.ai = family v3, his ref IMG_0045 style).
 
 ## 5. GOTCHAS
 - X (Twitter) API has no free tier for new developers (pay per use, checked 30 Oct 2026). X posts go out by "copy + open X"
