@@ -25,7 +25,7 @@ CLAUDE.md (this file: where we are + rules)
     ├── content.md     this week's calendar, scripts in progress (Vakkachan)
     └── history.md     full old log 30 Oct - 29 Nov (leaf, rarely opened)
 ```
-- **Where we are (29 Nov 2026):** all roadmap phases built; dashboard v38 live (new Posting Hub tab: cross-post gaps per platform, `dashboard.md`); radar 96 links done; daily cloud run working; ig-ai-tools posting 1/day this week.
+- **Where we are (29 Nov 2026):** all roadmap phases built; dashboard v39 live (Posting Hub + repost queue of 72 old reels for YouTube/Threads/X, `dashboard.md`); radar 96 links done; daily cloud run working; ig-ai-tools posting 1/day this week.
 - **Next:** write the Thu-Sun scripts before their days (`content.md`); Vakkachan: script approved + voice lines made, user listens to the preview (`content.md`).
 - **Updating status:** change the branch file it belongs to and this "Where we are / Next" pair. Never append a dated diary here again.
 

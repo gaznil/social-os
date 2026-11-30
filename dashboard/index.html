@@ -2662,6 +2662,49 @@ function hubCell(g, pl) {
     + `<button class="hub-a" data-hub-mark="${esc(g.key)}" data-pl="${pl}" data-v="skip">Skip</button>`;
   return `<div class="hub-cell h-${cls}" title="${esc(HUB_TIP[pl])}"><div class="hub-pl">${logoOf(pl)}<span>${PLATFORMS[pl]}${kind ? ` · ${kind}` : ""}</span></div><b>${label}</b><div class="hub-acts">${acts}</div></div>`;
 }
+/* Repost queue: old + new posts fill daily slots per platform. New posts (last 3 days) jump the line; then pinned; then most views. */
+const Q_PLATS = ["youtube", "threads", "x"];
+const WIN = 50000;
+const hubSettings = () => state.hub.find(h => h.id === "_settings") || {};
+function hubQueue(pl) {
+  const s = hubSettings(), rate = s.rate?.[pl] || "auto";
+  const fresh = Date.now() - 3 * 864e5;
+  const items = hubPieces().filter(g => g.key !== "_settings" && !g.posts[pl] && !["skip", "auto", "asked"].includes(g.marks[pl]))
+    .map(g => { const ig = g.posts.instagram || Object.values(g.posts)[0]; return { g, v: ig?.views || 0, flag: ig?.hubFlag, isNew: new Date(ig?.postedAt || 0).getTime() > fresh, pin: g.marks[pl + "Pin"] || "" }; });
+  const ok = items.filter(i => !i.flag || g_ok(i)), flagged = items.filter(i => i.flag && !g_ok(i));
+  function g_ok(i) { return i.g.marks[pl] === "queue"; }
+  ok.sort((a, b) => (b.isNew - a.isNew) || String(b.pin).localeCompare(String(a.pin)) || (b.v - a.v));
+  const acct = state.accounts.find(a => a.platform === pl);
+  const times = (acct?.bestTimes?.length ? acct.bestTimes : ["19:00", "13:00"]).slice(0, 2).sort();
+  const slots = []; let day = 1, i = 0;
+  while (i < ok.length && slots.length < 14) {
+    const two = rate === "2" || (rate === "auto" && ok[i].v >= WIN && ok[i + 1] && ok[i + 1].v >= WIN);
+    const per = rate === "1" ? 1 : two ? 2 : 1;
+    for (let k = 0; k < per && i < ok.length; k++, i++) {
+      const d = new Date(Date.now() + day * 864e5), [h, m] = (times[k] || times[0]).split(":");
+      slots.push({ ...ok[i], at: `${dayKey(d.toISOString())}T${h}:${m}` });
+    }
+    day++;
+  }
+  return { slots, left: ok.length, flagged, rate, days: day - 1 };
+}
+function hubQueueHtml() {
+  const s = hubSettings(), on = s.plats || ["youtube"];
+  const pick = ui.hubQ && on.includes(ui.hubQ) ? ui.hubQ : on[0];
+  const tabs = Q_PLATS.map(pl => `<button class="hub-a ${on.includes(pl) ? "strong" : ""}" data-hub-qplat="${pl}" title="Tap to turn this platform's queue on/off">${PLATFORMS[pl]} ${on.includes(pl) ? "on" : "off"}</button>`).join("");
+  if (!pick) return `<div class="hub-row"><b>Repost queue</b><div class="hub-acts" style="margin-top:8px">${tabs}</div><span class="muted">Turn on a platform to start the daily queue.</span></div>`;
+  const q = hubQueue(pick);
+  const rates = [["auto", "Auto (2/day for 50K+ winners)"], ["1", "1 a day"], ["2", "2 a day"]].map(([k, l]) => `<button class="hub-a ${q.rate === k ? "strong" : ""}" data-hub-rate="${k}" data-pl="${pick}">${l}</button>`).join("");
+  const list = q.slots.map(x => `<div class="hub-q"><span class="hub-when">${esc(fmtTime(x.at + ":00+05:30"))}</span><span class="hub-qt">${x.isNew ? `<i class="hub-new">NEW</i>` : ""}${esc(x.g.title)}</span><span class="hub-v">${x.v ? (x.v >= 1e6 ? (x.v / 1e6).toFixed(1) + "M" : Math.round(x.v / 1e3) + "K") : ""}</span><span class="hub-acts"><button class="hub-a" data-hub-pin="${esc(x.g.key)}" data-pl="${pick}">Top</button><button class="hub-a" data-hub-mark="${esc(x.g.key)}" data-pl="${pick}" data-v="skip">Skip</button></span></div>`).join("");
+  const fl = q.flagged.map(x => `<div class="hub-q"><span class="hub-qt">${esc(x.g.title)} <span class="muted">· ${esc(x.flag)}</span></span><span class="hub-acts"><button class="hub-a" data-hub-mark="${esc(x.g.key)}" data-pl="${pick}" data-v="queue">Add back</button></span></div>`).join("");
+  return `<div class="hub-row"><div class="hub-title"><b>Repost queue · ${PLATFORMS[pick]}</b><span>${q.left} waiting · about ${q.left ? Math.max(q.days, Math.ceil(q.left / (q.rate === "2" ? 2 : 1))) : 0} days of posts</span></div>
+    <div class="hub-acts" style="margin-bottom:8px">${tabs}</div>
+    <div class="hub-acts" style="margin-bottom:10px">${on.map(pl => `<button class="hub-a ${pl === pick ? "strong" : ""}" data-hub-qview="${pl}">Show ${PLATFORMS[pl]}</button>`).join("")}<span style="width:12px"></span>${rates}</div>
+    <span class="muted">New videos jump to the front and push the rest back. Claude prepares each one the day before and puts it in Approve. Nothing goes out without your yes.</span>
+    <div style="margin-top:10px">${list || `<span class="muted">Queue empty. Everything is posted here.</span>`}</div>
+    ${fl ? `<details style="margin-top:10px"><summary class="muted">Held back: ${q.flagged.length} time-limited posts (old offers or events)</summary>${fl}</details>` : ""}
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-hub-prepq="${pick}">Prepare next 3 days now</button></div></div>`;
+}
 function viewHub() {
   const src = mode === "showcase" ? SHOWCASE_DATA : raw;
   const accts = src.accounts || [];
@@ -2690,10 +2733,16 @@ function viewHub() {
     .h-bad{background:#fdeaea}.h-bad b{color:#b42318}.h-miss b{color:#b42318}.h-auto b,.h-skip b{color:#666}.h-skip{opacity:.6}
     .hub-acts{display:flex;flex-wrap:wrap;gap:4px}.hub-a{font:inherit;font-size:11.5px;padding:3px 7px;border-radius:7px;border:1px solid var(--line,#ddd);background:#fff;cursor:pointer;color:inherit;text-decoration:none}
     .hub-a.strong{background:#111;color:#fff;border-color:#111}
+    .hub-q{display:grid;grid-template-columns:150px minmax(0,1fr) 52px auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line,#eee);font-size:13px}
+    .hub-when{font:var(--t-meta);color:var(--muted)}.hub-qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hub-v{font:var(--t-meta);text-align:right}
+    .hub-new{font-style:normal;font-size:10px;background:#15803d;color:#fff;border-radius:5px;padding:1px 5px;margin-right:6px}
+    @media (max-width:720px){.hub-q{grid-template-columns:minmax(0,1fr) auto}.hub-when{grid-column:1/-1}.hub-v{display:none}}
   </style>
   <div class="row" style="justify-content:space-between;margin:0 0 12px"><div><h2 style="margin:0">Posting Hub</h2><span class="muted">Every post, every platform. Find what's missing and fill it.</span></div>
     <button class="btn ${ui.hubGaps ? "primary" : ""}" data-hub-gaps>${ui.hubGaps ? "Showing gaps only" : `Show gaps only (${nGaps})`}</button></div>
   <div class="hub-conns">${conn}</div>
+  ${hubQueueHtml()}
+  <h3 style="margin:18px 0 8px;font:var(--t-sec)">All posts</h3>
   ${rows || emptyBox("Nothing posted yet", "Once a post is approved or posted, it shows up here with a box for each platform.", `<button class="btn primary" data-tab="approve">Open Approve</button>`)}`;
 }
 
@@ -3011,6 +3060,21 @@ document.addEventListener("click", async e => {
     return;
   }
   if (t.hasAttribute("data-hub-gaps")) { ui.hubGaps = !ui.hubGaps; lastKey = ""; render(); return; }
+  if (t.dataset.hubQview) { ui.hubQ = t.dataset.hubQview; lastKey = ""; render(); return; }
+  if (t.dataset.hubQplat || t.dataset.hubRate || t.dataset.hubPin || t.dataset.hubPrepq) {
+    if (!db || mode === "showcase") return showToast("Switch to Live to change this.");
+    const s = hubSettings(), plats = s.plats || ["youtube"];
+    t.disabled = true;
+    try {
+      if (t.dataset.hubQplat) { const pl = t.dataset.hubQplat; await db.doc("hub/_settings").set({ rate: s.rate || {}, plats: plats.includes(pl) ? plats.filter(x => x !== pl) : [...plats, pl], updatedAt: nowIso() }); }
+      else if (t.dataset.hubRate) await db.doc("hub/_settings").set({ plats, rate: { ...(s.rate || {}), [t.dataset.pl]: t.dataset.hubRate }, updatedAt: nowIso() });
+      else if (t.dataset.hubPin) { const key = t.dataset.hubPin, cur = state.hub.find(h => h.id === key)?.marks || {}; await db.doc(`hub/${key}`).set({ marks: { ...cur, [t.dataset.pl + "Pin"]: nowIso() }, updatedAt: nowIso() }); showToast("Moved to the top."); }
+      else { const pl = t.dataset.hubPrepq, q = hubQueue(pl).slots.filter(x => x.at <= dayKey(new Date(Date.now() + 3 * 864e5).toISOString()) + "T99");
+        await db.collection("messages").add({ from: "user", kind: "hub-queue", platform: pl, accountId: null, pieces: q.map(x => ({ pieceId: x.g.key, at: x.at, igMediaId: (x.g.posts.instagram || {}).igMediaId || null })), text: `Posting Hub queue: prepare the next ${q.length} ${PLATFORMS[pl]} reposts for their slots and put them in Approve.`, status: "new", reply: null, createdAt: nowIso() });
+        showToast(`Sent ${q.length} to Claude. They come back in Approve.`); }
+    } catch (err) { showToast(`Couldn't save: ${err.code || "error"}.`); }
+    t.disabled = false; return;
+  }
   if (t.dataset.hubMark || t.dataset.hubPrep) {
     if (!db || mode === "showcase") return showToast("Switch to Live to change this.");
     const key = t.dataset.hubMark || t.dataset.hubPrep, pl = t.dataset.pl;
