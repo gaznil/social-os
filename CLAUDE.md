@@ -82,3 +82,5 @@ CLAUDE.md (this file: where we are + rules)
 
 ## 6. QUEUE
 The current plan in `docs/plans/` is the queue. Do not duplicate it here.
+
+- 5 Dec 2026 finds: creator skill packs (motion-design pynk, Sam John UI bible, TOON cartoon guide, humanscope, story-reel-animator, Kallaway hooks). Notes: C:\Projects\finds\creator-skills.md
