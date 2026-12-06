@@ -6,6 +6,7 @@ Parent: `CLAUDE.md`. Old detail: `history.md`.
 - Sun 29: `p1129-sale-mrp` (script `d1129-sale-mrp`, keyword SALE -> Porotta DM automation still to set up; check Amazon app still has the Price History button).
 - 30 Nov: user picked gguf-malware + skill-red-flags to shoot first. gguf Manglish v2 (40 s, hook 77.8, beats.py clean) given in chat; dashboard write was blocked by permissions, so script `d1129-gguf-malware` still shows the old version + `draft`: update + mark approved (chat) next session.
 - gguf-malware: POSTED (user confirmed 6 Dec).
+- 6 Dec: Excel reel rewritten on the user's angle (manual Excel + pricey courses, kind line) = script `d1206-excel-ask`, approved (chat), 33.7 s, hook 84.4. Uses FREE Claude chat (Excel add-in needs Pro). Porotta keyword EXCEL + 10 prompts still to make.
 - Mon 30 `c1130-gguf-malware` (posted), Tue 1 `c1201-skill-red-flags`, Wed 2 `c1202-meta-ads`: scripts ready, need filming.
 - Thu 3 `c1203-gmail-send-as`, Fri 4 `c1204-claude-excel`, Sat 5 `c1205-marketing-skills`, Sun 6 `c1206-github-alternatives`: status `draft`, **scripts not written yet, write each before its day.**
 
