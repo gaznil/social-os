@@ -5,7 +5,8 @@ Parent: `CLAUDE.md`. Old detail: `history.md`.
 ## This week's calendar (ig-ai-tools, 19:00 daily, set 29 Nov)
 - Sun 29: `p1129-sale-mrp` (script `d1129-sale-mrp`, keyword SALE -> Porotta DM automation still to set up; check Amazon app still has the Price History button).
 - 30 Nov: user picked gguf-malware + skill-red-flags to shoot first. gguf Manglish v2 (40 s, hook 77.8, beats.py clean) given in chat; dashboard write was blocked by permissions, so script `d1129-gguf-malware` still shows the old version + `draft`: update + mark approved (chat) next session.
-- Mon 30 `c1130-gguf-malware`, Tue 1 `c1201-skill-red-flags`, Wed 2 `c1202-meta-ads`: scripts ready, need filming.
+- gguf-malware: POSTED (user confirmed 6 Dec).
+- Mon 30 `c1130-gguf-malware` (posted), Tue 1 `c1201-skill-red-flags`, Wed 2 `c1202-meta-ads`: scripts ready, need filming.
 - Thu 3 `c1203-gmail-send-as`, Fri 4 `c1204-claude-excel`, Sat 5 `c1205-marketing-skills`, Sun 6 `c1206-github-alternatives`: status `draft`, **scripts not written yet, write each before its day.**
 
 ## Vakkachan reel (resume: "continue social os vakkachan script")
