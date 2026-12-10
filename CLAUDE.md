@@ -47,7 +47,7 @@ CLAUDE.md (this file: where we are + rules)
   `private/accounts/<account-id>/voice.md` instead, every time.
 - **One niche per account.** Never post the same content to two accounts on the same platform (spam rules = bans).
 - **Never automate** likes, follows, mass comments or cold DMs. Instagram replies/DMs after a comment = Porotta, not this system.
-- **Posting only through official APIs** (via Composio). No browser automation, no password sharing, no scraping behind logins.
+- **Posting only through official APIs** (via Composio; user's yes 10 Dec 2026: YouTube may use the official YouTube Data API directly with `tools/sos/yt_upload.py`, secrets in `C:\Users\gazni\.social-os\`, outside the repo). No browser automation, no password sharing, no scraping behind logins.
 - **Rulebook:** `RULES.md` = one rule per task; it beats any outside skill (audit: `docs/skill-audit.md`).
 - **Own plugin:** `.claude-plugin/plugin.json` lists every `sos-*` skill (no copies; paths into `.claude/skills/`). A new
   `sos-*` skill must be added there; `tests/test_plugin.py` fails otherwise. Inside this repo the skills load as project
