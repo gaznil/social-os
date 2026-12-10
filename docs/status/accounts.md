@@ -11,3 +11,8 @@ Parent: `CLAUDE.md`. Account details live in `private/accounts/<id>/` only. Old 
 ## Open
 - Composio links for Facebook/Threads; "Porotta link" meaning unclear (ask).
 - Parked by user: "run everything from the dashboard" (see history.md 1 Nov). Nothing to build until the user says.
+
+## YouTube repost plan (decided 10 Dec 2026, user)
+- **State:** direct uploader works (`tools/sos/yt_upload.py`, token in ~/.social-os, expires in 7 days while the Google app is in Testing, re-run `auth` if so). 75 clean reels (no watermark, 720x1280, IG-processed) downloaded to `C:\Users\gazni\Videos\yt-reposts\<igMediaId>.mp4` by `tools/sos/ig_download.py` (1 reel blocked in India; 2 files are not vertical, skip them). View counts per reel are in the dashboard db `posts/ig-<mediaId>` (`views`, `title`).
+- **Order (user):** (1) FIRST optimise the YouTube channel profile (banner, avatar, about, links, keywords, trailer/pinned, playlists; use `yt-audit`, `yt-seo`, `yt-package`, `private/accounts/yt-ai-tools/channel-kit.md`); user approves each change. (2) THEN build the plan: skip weak reels (recommend under 5,000 views = keeps 58 of 72; 41 have 10K+, 18 have 50K+), best-reach first, 1-2/day, fresh YouTube title + description + tags per video, no "Comment X" CTAs (use description link). (3) Dry run shown, user says "yes, post these", then `python -m tools.sos.yt_upload upload PLAN.json --yes` (private + publishAt).
+- **Not done:** profile optimisation, the plan file, any upload.

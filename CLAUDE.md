@@ -26,7 +26,7 @@ CLAUDE.md (this file: where we are + rules)
     └── history.md     full old log 30 Oct - 29 Nov (leaf, rarely opened)
 ```
 - **Where we are (29 Nov 2026):** all roadmap phases built; dashboard v39 live (Posting Hub + repost queue of 72 old reels for YouTube/Threads/X, `dashboard.md`); radar 96 links done; daily cloud run working; ig-ai-tools posting 1/day this week.
-- **Next:** write the Thu-Sun scripts before their days (`content.md`); Vakkachan: script approved + voice lines made, user listens to the preview (`content.md`).
+- **Next (10 Dec):** YouTube: optimise the channel profile first, then build the scheduled repost plan (`accounts.md` > "YouTube repost plan"); then write the Thu-Sun scripts before their days (`content.md`); Vakkachan: script approved + voice lines made, user listens to the preview (`content.md`).
 - **Updating status:** change the branch file it belongs to and this "Where we are / Next" pair. Never append a dated diary here again.
 
 ## 3. WHERE THINGS LIVE
